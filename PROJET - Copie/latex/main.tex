@@ -1,5 +1,5 @@
 % Rapport ESIEE — Reconnaissance d'objets en vidéos
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
 % Encodage et langue
 \usepackage[utf8]{inputenc}
@@ -17,21 +17,37 @@
 
 % Outils utiles
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{csquotes}
 \usepackage{enumitem}
 
-% Style de paragraphe
-\setlength{\parskip}{0.6em}
-\setlength{\parindent}{0pt}
+% Colonne TabularX alignée à gauche
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 % Titre
-\title{Reconnaissance d'objets en vidéos: \textit{État de l'art} et solutions Machine Learning}
-\author{Groupe E4FI : \emph{ILYAS GHANDAOUI}}
-\date{ESIEE Paris — \today}
+\title{%
+    \vspace{-2cm}
+    \includegraphics[width=0.4\linewidth]{images/esiee_logo.png} \\[1.5cm]
+    \Large\textbf{ESIEE Paris} \\[0.3cm]
+    \large\textit{Formation E4FI} \\[1.5cm]
+    \huge\textbf{Analyse de Trafic et Gestion Urbaine} \\[0.5cm]
+    \Large\textit{État de l'art et solutions Machine Learning} \\[2cm]
+}
+\author{%
+    \large\textbf{Contributeurs :} \\[0.3cm]
+    Cyprien BOSCHER \\
+    Ilyas GHANDAOUI \\
+    Driss DRIYEJ\\
+    Amine LADEL \\[1.5cm]
+}
+\date{}
 
 \begin{document}
+
 \maketitle
+\clearpage
 \tableofcontents
 \clearpage
 
@@ -46,7 +62,8 @@
 \input{sections/part6}
 \input{sections/part7}
 \input{sections/part8}
+\input{sections/part11}
 \input{sections/part9}
-% ...
+\input{sections/part10}
 
 \end{document}

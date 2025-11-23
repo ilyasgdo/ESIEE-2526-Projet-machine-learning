@@ -20,40 +20,53 @@ Pour la classification binaire (présence/absence sur pixel ou instance), on ren
 \end{itemize}
 \emph{Pertinence} : métrique fondamentale de localisation, pénalise sous- et sur-détection. \emph{Limites} : forte sensibilité aux petits objets (< 32×32), n'encode pas l'exactitude de la classe.
 
-\paragraph{Précision et Rappel} \emph{Définitions} :
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/iou_explanation.png}
+    \caption{Illustration de l'Intersection over Union (IoU) (Source : V7Labs, voir section Sources).}
+    \label{fig:iou_diagram}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/IoU.jpg}
+    \caption{Exemple visuel du calcul de l'IoU entre une boîte prédite et la vérité terrain.}
+    \label{fig:iou_example}
+\end{figure}
+
+\paragraph{Précision et Rappel} \emph{Définitions} :
 \[\mathrm{Precision} = \frac{TP}{TP + FP} \quad;\quad \mathrm{Recall} = \frac{TP}{TP + FN}\]
-\emph{Trade-off} selon le seuil de confiance : \begin{itemize}[left=0pt]
-  \item Seuil élevé : précision ↑, rappel ↓ (modèle conservateur)
-  \item Seuil bas : précision ↓, rappel ↑ (modèle permissif)
-\end{itemize}
-\emph{Choix contextuel} : \begin{itemize}[left=0pt]
-  \item Surveillance : privilégier rappel élevé (éviter FN)
-  \item Retail analytics : équilibre précision/rappel (F1)
-  \item Conduite autonome : précision \textbf{et} rappel très élevés (> 0.98)
+\emph{Trade-off} selon le seuil de confiance : \begin{itemize}[left=0pt]
+  \item 15–25 FPS : acceptable si tolérance aux retards
+  \item 25–30 FPS : minimum pour fluidité perceptuelle
+  \item 30–60 FPS : idéal pour temps réel (surveillance, robotique)
+  \item > 60 FPS : excellent, marge pour tracking/post-traitements
 \end{itemize}
 
-\subsection{Métriques agrégées}
-\paragraph{F1-Score} Moyenne harmonique précision–rappel :
-\[\mathrm{F1} = \frac{2\,\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}} = \frac{2TP}{2TP + FP + FN}\]
-Pénalise les modèles déséquilibrés, utile sur datasets avec classes majoritaires/minoritaires.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/confusion_matrix_example.png}
+    \caption{Matrice de confusion pour l'évaluation de la classification (Source : V7Labs, voir section Sources).}
+    \label{fig:confusion_matrix}
+\end{figure}
 
-\paragraph{Average Precision (AP) et Mean Average Precision (mAP)} \emph{AP} résume la courbe précision–rappel (aire sous courbe). \emph{mAP} : moyenne des AP sur toutes les classes.
-\begin{itemize}[left=0pt]
-  \item \emph{mAP@0.50} (VOC) : seuil IoU unique à 0.50, indulgent sur la localisation.
-  \item \emph{mAP@0.50:0.95} (COCO) : moyenne sur IoU $\in$ \{0.50,...,0.95\}, plus exigeant (souvent ~15–20 pts \emph{en dessous} de mAP@0.50 pour un même modèle).
-\end{itemize}
-\emph{Pertinence} : standard de comparaison inter-modèles (COCO, ImageNet VID). \emph{Limites} : masque les faiblesses sur classes rares, biais si objets « faciles » dominent, peu sensible à la consistance temporelle.
+\paragraph{mAP (Mean Average Precision)} La mAP est la métrique standard pour évaluer les détecteurs d'objets. Elle combine précision et rappel à différents seuils de confiance et calcule la moyenne de l'Average Precision (AP) sur toutes les classes.
 
-\subsection{Métriques de vitesse}
-\paragraph{FPS (Frames Per Second)} Nombre d'images traitées par seconde — critère clé pour le temps réel.
-\begin{itemize}[left=0pt]
-  \item < 15 FPS : trop lent (offline ou non critique)
-  \item 15–25 FPS : acceptable si tolérance aux retards
-  \item 25–30 FPS : minimum pour fluidité perceptuelle
-  \item 30–60 FPS : idéal pour temps réel (surveillance, robotique)
-  \item > 60 FPS : excellent, marge pour tracking/post-traitements
-\end{itemize}
-Exemple : TGBFormer atteint 86.5\% mAP à 41 FPS (bon équilibre précision/vitesse).
+Exemple : TGBFormer atteint 86.5\% mAP à 41 FPS (bon équilibre précision/vitesse).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/map_explanation_researchgate.png}
+    \caption{Explication du calcul de la Mean Average Precision (mAP) (Source : ResearchGate, voir section Sources).}
+    \label{fig:map_explanation}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/map_explanation_lightly.png}
+    \caption{Illustration des éléments pris en compte dans le calcul de la mAP (Source : Lightly.ai, voir section Sources).}
+    \label{fig:ap_calculation}
+\end{figure}
 
 \paragraph{Latence} Délai capture→détection (prétraitement + inférence + post-traitement).
 \[\mathrm{Latence} = t_{\text{détection disponible}} - t_{\text{capture}}\]
@@ -63,6 +76,23 @@ Exemple : TGBFormer atteint 86.5\% mAP à 41 FPS (bon équilibre précision/vi
   \item Surveillance : < 200 ms \quad Analytics offline : non critique
 \end{itemize}
 \emph{Variabilité matériel} : GPU A100/V100 $\gg$ RTX 3060 $\gg$ CPU $\gg$ Edge (Jetson/mobile). Optimisations courantes : quantification (FP32$\to$INT8), pruning, distillation, TensorRT/ONNX (gain 2--5$\times$; perte mAP ~1--3 pts).
+
+\subsection{Métriques de suivi (Tracking)}
+Pour le comptage de véhicules et l'analyse de flux, détecter l'objet sur une image ne suffit pas; il faut maintenir son identité dans le temps. Les métriques standard (benchmark MOTChallenge) sont :
+
+\paragraph{MOTA (Multi-Object Tracking Accuracy)}
+La métrique principale qui combine trois types d'erreurs :
+\[ \mathrm{MOTA} = 1 - \frac{\sum_t (FN_t + FP_t + IDSW_t)}{\sum_t GT_t} \]
+Où $IDSW$ (\textit{Identity Switches}) compte le nombre de fois qu'un tracker "perd" un véhicule et lui réassigne un nouvel ID (grave pour le comptage).
+\begin{itemize}[left=0pt]
+  \item \textbf{Interprétation} : Un MOTA > 70\% est considéré comme excellent pour le trafic urbain dense.
+\end{itemize}
+
+\paragraph{IDF1 (Identification F1-Score)}
+Mesure la capacité du tracker à conserver le \textbf{même ID} pour un objet sur toute sa trajectoire. Contrairement à MOTA qui privilégie la détection frame-par-frame, IDF1 privilégie la cohérence temporelle.
+\begin{itemize}[left=0pt]
+  \item \textbf{Importance} : Crucial pour calculer des temps de parcours ou des vitesses moyennes.
+\end{itemize}
 
 \subsection{Choix des métriques selon cas d'usage}
 Le choix doit refléter coûts relatifs des erreurs et contraintes opérationnelles.
@@ -79,16 +109,14 @@ Le choix doit refléter coûts relatifs des erreurs et contraintes opérationnel
 \begin{table}[h]
   \centering
   \small
-  \begin{tabular}{p{3.2cm} p{4.0cm} p{3.2cm} p{5.6cm}}
+  \begin{tabularx}{\textwidth}{l Y Y Y}
     \toprule
     \textbf{Cas d'usage} & \textbf{Métriques prioritaires} & \textbf{Seuils typiques} & \textbf{Justification} \\
     \midrule
-    Surveillance & Rappel, mAP@0.50, FPS & Rappel > 0.95, FPS $\geq$ 25 & Éviter FN critiques, localisation modérée suffisante, temps réel requis. \\
+    Gestion Trafic / Comptage & MOTA, ID Switches, FPS & MOTA > 70, IDSW $\to$ 0 & Éviter le double comptage (IDSW) est la priorité absolue. \\
     Conduite autonome & mAP@0.50:0.95, Latence & Latence < 50 ms, FPS $\geq$ 30 & Précision \& réactivité maximales, erreurs très coûteuses. \\
-    Retail analytics & Précision, Rappel, F1 & F1 > 0.85 & Statistiques fiables, temps réel strict non critique (15–20 FPS). \\
-    Inspection industrielle & IoU, mAP@0.75, Précision & IoU/mAP élevés & Localisation fine pour action robotique, coûts FP/FN élevés. \\
-    Analyse sportive & mAP@0.50, FPS, F1 & FPS $\geq$ 30 & Fluidité visuelle, corrections possibles en post-prod. \\
-    Santé/Médical & Précision, IoU, mAP@0.75 & Précision → max & Diagnostic fiable, minimiser FP/FN, offline acceptable. \\
+    Surveillance sécurité & Rappel, mAP@0.50 & Rappel > 0.95 & Éviter FN critiques, localisation modérée suffisante. \\
+    Retail analytics & Précision, Rappel, F1 & F1 > 0.85 & Statistiques fiables, temps réel strict non critique. \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}

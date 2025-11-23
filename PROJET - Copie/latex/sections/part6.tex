@@ -3,9 +3,13 @@
 Cette partie pr\'esente le cadre RGPD et les mesures techniques pour un d\'eploiement \`a la fois efficace et conforme de la d\'etection d'objets en vid\'eo.
 
 \subsection{Cadre r\'eglementaire RGPD}
-\textbf{Surveillance vid\'eo = donn\'ees personnelles.} Les flux vid\'eo capturent des \'el\'ements identifiants (visages, silhouettes). Tout traitement (collecte, conservation, analyse ML) est soumis au RGPD.
+\textbf{Données de trafic = donn\'ees personnelles.} Contrairement aux idées reçues, la surveillance du trafic implique la collecte de données personnelles : les \textbf{plaques d'immatriculation} et les \textbf{visages} des conducteurs/piétons sont des identifiants directs ou indirects. Tout traitement est donc soumis au RGPD.
 
-\textbf{Bases l\'egales (Art.~6(1)).} Consentement (rarement applicable), Contrat (cas limit\'es), Obligation l\'egale (sp\'ecifique), Int\'er\^ets vitaux (urgence), Mission d'int\'er\^et public (autorites), Int\'er\^et l\'egitime (le plus courant, sous conditions de n\'ecessit\'e et proportionnalit\'e). 
+\textbf{Bases l\'egales.} Pour une municipalité ou une entreprise délégataire :
+\begin{itemize}
+    \item \textbf{Mission d'int\'erêt public} (Art. 6(1)(e)) : Gestion de la voirie, fluidification du trafic.
+    \item \textbf{Int\'erêt l\'egitime} (Art. 6(1)(f)) : Optimisation logistique (pour les acteurs privés), sous réserve de proportionnalité.
+\end{itemize} 
 
 \begin{table}[h]
   \centering
@@ -25,15 +29,15 @@ Cette partie pr\'esente le cadre RGPD et les mesures techniques pour un d\'eploi
   \caption{Synth\`ese des bases l\'egales applicables \`a la vid\'eosurveillance.}
 \end{table}
 
-\textbf{Droits des personnes.} Information (signal\'etique), acc\`es, rectification, effacement, opposition, limitation.
-
-\subsection{\'Evaluation d'impact (DPIA)}
-Obligatoire si risque \'elev\'e (Art.~35), typiquement pour une surveillance syst\'ematique \`a grande \'echelle en zone publique. Contenu: description du traitement, n\'ecessit\'e/proportionnalit\'e, analyse des risques (probabilit\'e \& gravite), mesures d'att\'enuation (techniques \& organisationnelles). Consultation de la CNIL si risque r\'esiduel \'elev\'e (Art.~36).
-
 \subsection{Mesures techniques de protection}
 \textbf{Privacy by Design.} Int\'egrer la protection d\`es la conception: edge/federated learning, anonymisation par d\'efaut, champs de vue limit\'es, s\'eparation pr\'ecoce des identit\'es.
 
-\textbf{Anonymisation \& pseudonymisation.} Privil\'egier l'anonymisation irr\'eversible (floutage/pixellisation/masquage non r\'eversible). Entra\^iner sur vid\'eos anonymis\'ees; des travaux (p.~ex. E2PRIV) montrent des performances de d\'etection quasi identiques tout en r\'eduisant fortement les risques d'identification.
+\textbf{Anonymisation à la source (Edge AI).} Le principe fondamental est de ne jamais transmettre les images brutes au cloud/serveur central. Le traitement doit se faire localement (dans la caméra ou le boîtier de rue) :
+\begin{itemize}
+    \item Détection des objets (voitures, piétons).
+    \item \textbf{Floutage dynamique} des zones sensibles (visages, plaques) avant tout stockage ou transmission.
+    \item Transmission unique des métadonnées (ex: "3 voitures à 14h00") si l'image n'est pas nécessaire.
+\end{itemize}
 
 \textbf{Chiffrement.} En transit: TLS~1.2+, HTTPS/VPN. Au repos: AES-256, gestion des cl\'es s\'ecuris\'ee (rotation, isolement).
 

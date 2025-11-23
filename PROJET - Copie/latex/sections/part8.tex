@@ -4,16 +4,16 @@
 \subsection{Matrice décisionnelle par cas d’usage}
 \begin{table}[ht]
   \centering
-  \small
-  \begin{tabular}{p{3.5cm} p{4.2cm} p{4.1cm} p{4.4cm} p{4.2cm}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{l Y Y Y Y}
     \toprule
-    Cas d’usage & Architecture recommandée & Datasets & Métriques prioritaires & Conformité RGPD \\
+    \textbf{Cas d’usage} & \textbf{Architecture recommandée} & \textbf{Datasets} & \textbf{Métriques prioritaires} & \textbf{Conformité RGPD} \\
     \midrule
     Surveillance temps réel & YOLOv11 (mode nano à média) & ImageNet VID, OD-VIRAT & Rappel élevé, mAP@0.50, FPS $\geq$ 25 & Intérêt légitime, DPIA obligatoire \\
     Analyse retail & TGBFormer & YouTube-VOS, COCO & Précision, mAP@0.50:0.95, F1-Score & Intérêt légitime, panneaux informatifs \\
     Conduite autonome & YOLO + agrégation de features & KITTI, BDD & mAP@0.50:0.95, FPS $\geq$ 30, Latence $<$ 50 ms & Obligation légale ou mission publique \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
   \caption{Matrice décisionnelle par cas d’usage}
 \end{table}
 
@@ -24,6 +24,13 @@
   \item \textbf{Phase 3 (6–12 mois).} Déploiement en production sur environnement restreint (edge ou cloud); monitoring continu (tableaux de bord mAP/FPS) et audit RGPD; ajustement des seuils et optimisation des pipelines d’inférence.
   \item \textbf{Phase 4 (12+ mois).} Optimisation des modèles (pruning, quantification) pour \emph{edge deployment}; exploration de l’apprentissage faiblement supervisé (PointSR) et auto-supervisé (DOtA); scalabilité vers de nouveaux sites et cas d’usage.
 \end{enumerate}
+
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/mlops_roadmap.png}
+%     \caption{Roadmap d'implémentation d'un projet de Machine Learning pour la vidéo.}
+%     \label{fig:mlops_roadmap}
+% \end{figure}
 
 \subsection{Estimation des ressources}
 \paragraph{Humaines} 1–2 Data Engineers (collecte, annotation, pipelines données); 1 Machine Learning Engineer (fine-tuning, optimisation, déploiement); 1 expert conformité RGPD (DPIA, audits, procédures).

@@ -2,11 +2,32 @@
 
 \section{État de l’art des méthodes}
 
+\subsection{R-CNN (Region-based CNN)}
+\paragraph{Principe} Les méthodes R-CNN (R-CNN, Fast R-CNN, Faster R-CNN) sont des détecteurs à deux étapes : proposition de régions puis classification. Bien que précis, ils sont généralement plus lents que les méthodes à une étape comme YOLO.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/rcnn_structure.png}
+    \caption{Architecture générale des réseaux R-CNN.}
+    \label{fig:rcnn_structure}
+\end{figure}
+
 \subsection{Famille YOLO (You Only Look Once)}
+
 \paragraph{Principe} YOLO reformule la détection d’objets en une régression unique effectuée en une seule passe. L’image est divisée en grille, chaque cellule prédit directement boîtes englobantes et classes, assurant une inférence ultra-rapide adaptée au temps réel.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/yolo_design.jpg}
+    \caption{Architecture générale du modèle YOLO.}
+    \label{fig:yolo_design}
+\end{figure}
+
 
 \paragraph{Évolution} \begin{itemize}[left=0pt]
   \item YOLOv1–v3: unification une étape, ancres, multi-échelles, backbone Darknet-53.
+
+
   \item YOLOv4: CSPNet, Mosaic/CutMix, entraînement SAT; 43.5\% mAP COCO.
   \item YOLOv5: implémentation PyTorch, auto-hyperparamètres, export ONNX/TensorRT.
   \item YOLOv8: tête \emph{anchor-free}, tâches unifiées, Distribution Focal Loss.
@@ -15,6 +36,14 @@
 \end{itemize}
 
 \paragraph{Performances} En 2025, YOLOv11 couvre 39–55\% mAP avec 1.5–11 ms par image sur GPU T4 ($\approx$ 88–200+ FPS), offrant un excellent compromis précision/vitesse sur vidéo temps réel.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/yolo_version_comparison_analysis.png}
+    \caption{Comparaison des performances des différentes versions de YOLO.}
+    \label{fig:yolo_analysis}
+\end{figure}
+
 
 \paragraph{Avantages} \begin{itemize}[left=0pt]
   \item Vitesse exceptionnelle et latence faible.
@@ -40,6 +69,13 @@
 \subsection{Architectures Transformer pour vidéo}
 \paragraph{Contexte ViT→vidéo} ViT traite des patches comme tokens; en vidéo, il faut modéliser simultanément dimensions spatiales et temporelles pour suivre objets et actions sur plusieurs frames.
 
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/transformer_explanation.png}
+    \caption{Principe de fonctionnement des Transformers pour la vision par ordinateur.}
+    \label{fig:transformer_explanation}
+\end{figure}
+
 \paragraph{TGBFormer} Fusion Transformer + GraphFormer: dépendances globales et relations locales spatio-temporelles; \textbf{86.5\% mAP à 41 FPS} (ImageNet VID), viable pour haute précision avec contraintes temps réel modérées.
 
 \paragraph{VideoGLaMM} Alignement multimodal pixel-niveau: relie descriptions textuelles et localisations précises dans la vidéo via encodeurs visuels duaux et décodeur spatio-temporel; ouvre recherche/annotation par langue naturelle.
@@ -49,6 +85,13 @@
   \item Encodeur factorisé (spatial puis temporel), plus efficace.
   \item Réduction temporelle/pooling central; AMViT (mémoire adaptative) pour longues vidéos.
 \end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/vivit_architecture.png}
+    \caption{Architecture du Video Vision Transformer (ViViT) avec tokenisation spatio-temporelle.}
+    \label{fig:vivit_architecture}
+\end{figure}
 
 \paragraph{Avantages} \begin{itemize}[left=0pt]
   \item Modélisation temporelle supérieure et compréhension contextuelle riche.
@@ -66,10 +109,19 @@
 \subsection{DETR et variants}
 \paragraph{DETR original} \emph{Set prediction} end-to-end: backbone CNN + encodage positionnel → Transformer; \emph{object queries} interrogent les features, têtes prédisent classe/boîte; appariement bipartite (Hungarian) élimine le NMS. Convergence initiale lente.
 
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/detr_architecture.png}
+    \caption{Architecture de DETR : détection d'objets end-to-end avec Transformers.}
+    \label{fig:detr_architecture}
+\end{figure}
+
 \paragraph{MI-DETR} Remplace la cascade par interrogations parallèles (\emph{multi-time inquiries}) via têtes SA/CA/FFN indépendantes dont les sorties sont concaténées et projetées. Améliore extraction d’information et robustesse aux occlusions/variations.
 
 \subsection{Agrégation temporelle inter-frames}
 \paragraph{YOLO + agrégation de features} Sélection/agrégation multi-échelle de features sur plusieurs frames: \textbf{92.9\% AP50} à \textbf{30+ FPS}. Idéal quand la précision prime avec latence légère.
+
+
 
 \paragraph{Exploitation inter-frames} \begin{itemize}[left=0pt]
   \item Réduction du bruit et des faux positifs isolés.
@@ -80,6 +132,17 @@
 \paragraph{Avantages} Performance sur mouvements rapides; robustesse aux conditions variables; tracking simplifié.
 
 \paragraph{Limites} Coût mémoire (cache features), sensibilité aux changements brusques d’apparence, légère latence (2–5 frames).
+
+\subsection{Multi-Object Tracking (MOT)}
+\paragraph{Principe}
+Le comptage et l'analyse de flux nécessitent non seulement de détecter les objets, mais de les suivre individuellement au fil du temps pour éviter les doubles comptages et analyser les trajectoires. Le paradigme dominant est le \textit{Tracking-by-Detection} : un détecteur (ex: YOLO) localise les objets à chaque frame, et un algorithme de tracking associe ces détections aux pistes existantes.
+
+\paragraph{Algorithmes majeurs}
+\begin{itemize}[left=0pt]
+  \item \textbf{SORT / DeepSORT} : Utilise le filtre de Kalman pour la prédiction de mouvement et (pour DeepSORT) un extracteur de features visuelles (ReID) pour gérer les ré-identifications après occlusion. Robuste mais coûteux en calcul.
+  \item \textbf{ByteTrack} : Maximise l'utilisation des détections à faible confiance (souvent ignorées par les autres trackers) pour maintenir la continuité des pistes lors d'occlusions partielles, fréquent en trafic dense. Très rapide et SOTA en 2024/2025.
+  \item \textbf{Bot-SORT} : Améliore ByteTrack avec une correction du mouvement de la caméra (CMC) et des features ReID plus performantes, idéal pour les caméras urbaines soumises aux vibrations ou mouvements PTZ.
+\end{itemize}
 
 \subsection{Approches émergentes}
 \paragraph{SNNs (MSD)} Détection bio-inspirée économe en énergie: \textbf{62.0\% mAP} avec 7.8M paramètres et 6.43 mJ; Spiking-YOLO approche 98\% de Tiny YOLO avec consommation \textasciitilde280× inférieure.
@@ -92,16 +155,15 @@
 \begin{table}[h]
   \centering
   \small
-  \begin{tabular}{p{3cm} p{2.5cm} p{4cm} p{4cm} p{3.2cm}}
+  \begin{tabularx}{\textwidth}{l Y Y Y Y}
     \toprule
-    \textbf{Méthode} & \textbf{mAP/FPS} & \textbf{Points forts} & \textbf{Limites} & \textbf{Cas d’usage} \\
+    \textbf{Méthode} & \textbf{mAP/FPS} & \textbf{Points forts} & \textbf{Limites} & \textbf{Cas d’usage Trafic} \\
     \midrule
-    YOLO (v11) & 39–55\% / 88–200+ & Vitesse, simplicité, déploiement edge & Petits objets, GPU requis pour haute précision & Surveillance, embarqué, retail \\
-    Transformers vidéo & 80–87\% / 30–40 & Contexte global, temporalité, multimodal & Complexité, mémoire, latence & Analyse avancée, annotation, recherche vidéo \\
-    DETR / MI-DETR & 43–55\% / 20–40 & End-to-end, pas de NMS, robustesse & Convergence/latence, coût inférence & Scènes complexes, occlusions \\
-    YOLO + agrégation & AP50 92.9 / 30+ & Précision stabilisée multi-frame & Mémoire, latence légère & Haute précision vidéo temps réel \\
-    SNNs (MSD) & 62\% / très efficace & Énergie ultra-faible, puces neuromorphiques & Perf. inférieure, outillage limité & Embarqué batterie/IoT \\
-    Faible supervision & — / — & Moins d’annotations (50–90\% gain) & Perf. dépend des signaux faibles & Nouvelles classes/domaines, prototypage \\
+    YOLO (v11) & 39–55\% / 88–200+ & Vitesse, déploiement edge & Petits objets (piétons loin) & Détection feux/véhicules temps réel \\
+    ByteTrack (MOT) & MOTA 80+ / 30+ & Robustesse aux occlusions & Dépend de la qualité du détecteur & Comptage précis, suivi files d'attente \\
+    Transformers vidéo & 80–87\% / 30–40 & Contexte global, temporalité & Latence, coût matériel & Analyse comportementale (accidents) \\
+    DETR / MI-DETR & 43–55\% / 20–40 & Pas de NMS (pas de doublons) & Convergence lente & Carrefours complexes \\
+    SNNs (MSD) & 62\% / très efficace & Énergie ultra-faible & Perf. inférieure & Capteurs autonomes sur batterie \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}

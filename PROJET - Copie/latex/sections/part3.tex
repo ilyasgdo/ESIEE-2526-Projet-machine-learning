@@ -17,20 +17,28 @@
 
 \paragraph{Utilisation recommandée} Benchmarking et validation par rapport à l'état de l'art avant application sur données spécifiques au domaine.
 
-\subsection{YouTube-VOS}
-\paragraph{Description} Dataset à large échelle pour segmentation vidéo (spatio-temporel), clips YouTube diversifiés.
-
+\subsection{UA-DETRAC (University at Albany Detection and Tracking)}
+\paragraph{Description} Référence majeure pour le comptage de véhicules et l'analyse de trafic.
 \paragraph{Caractéristiques} \begin{itemize}[left=0pt]
-  \item 4,453 clips (2018), 78 catégories; version 2021: 3,859 vidéos.
-  \item Annotations pixel-level tous les 5 frames ($\approx$ 6 FPS), objets multiples par clip (jusqu'à 5).
-  \item 133,886 annotations (2018) ; 232k annotations (2021) sur 8,171 instances uniques.
+  \item 100 séquences vidéo réelles (10 heures) filmées à Pékin et Tianjin.
+  \item 140k images annotées, 8.2k véhicules uniques, 1.21 million de bounding boxes.
+  \item Conditions variées : jour, nuit, pluie, ensoleillé, trafic fluide ou embouteillé.
 \end{itemize}
+\paragraph{Forces} Spécialisé pour le trafic urbain; annotations précises des types de véhicules (voiture, bus, van, etc.) et des conditions météo. Idéal pour entraîner des compteurs robustes.
+\paragraph{Utilisation recommandée} Entraînement de modèles de détection (YOLO) et de tracking (ByteTrack) pour le comptage routier.
 
-\paragraph{Forces} Très grande échelle; diversité réaliste; 26 catégories de validation non vues (mesure de généralisation); masques précis.
+\subsection{BDD100K (Berkeley DeepDrive)}
+\paragraph{Description} Le plus grand dataset de conduite autonome ouvert, capturé dans des conditions urbaines diverses aux USA.
+\paragraph{Caractéristiques} \begin{itemize}[left=0pt]
+  \item 100k vidéos de 40 secondes (haute résolution 720p/1080p).
+  \item Annotations riches : bounding boxes (10 classes), segmentation sémantique, voies, feux tricolores.
+  \item Diversité exceptionnelle : jour/nuit, clair/pluvieux/neigeux, urbain/autoroute.
+\end{itemize}
+\paragraph{Forces} Échelle massive; réalisme des scènes de rue; permet d'entraîner des modèles à gérer la complexité visuelle de la ville (piétons cachés, reflets sur chaussée mouillée).
 
-\paragraph{Limites} Clips courts (3–6 s); annotations \emph{skip-frame}; complexité très variable; biais de popularité YouTube.
-
-\paragraph{Utilisation recommandée} Entraînement générique de détection/segmentation vidéo; pré-entraînement avant fine-tuning; tâches pixel-level (édition, AR).
+\subsection{Cityscapes}
+\paragraph{Description} Dataset focalisé sur la compréhension sémantique des scènes urbaines (Allemagne).
+\paragraph{Usage} Essentiel pour la segmentation des zones (route, trottoir) afin de définir les zones de comptage (ROI) dans les algorithmes de gestion de trafic.
 
 \subsection{COCO (Common Objects in Context)}
 \paragraph{Description} Dataset d'images statiques massivement utilisé pour pré-entraîner les détecteurs avant adaptation vidéo.
@@ -41,57 +49,60 @@
   \item Ensembles standardisés: Train2017 (118k), Val2017 (5k), Test2017 (20k).
 \end{itemize}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{images/coco_annotation_image_example.png}
+    \caption{Exemple d'annotation (masques et boîtes) sur le dataset COCO.}
+    \label{fig:coco_annotation_example}
+\end{figure}
+
 \paragraph{Usage pour la vidéo} Pré-entraînement des backbones (ResNet, EfficientNet, Transformers); performances COCO corrèlent les capacités vidéo (ex.: YOLOv11x 54.7\% mAP, MI-DETR 52.4\% mAP).
 
 \paragraph{Forces} Très grande échelle; intégration facilitée (PyTorch/TensorFlow/Ultralytics); métriques rigoureuses; scènes en contexte naturel.
 
-\paragraph{Limites} Pas de temporalité; sous-représentation des très petits objets (<32×32) ; distribution de catégories déséquilibrée; annotations statiques.
-
-\paragraph{Utilisation recommandée} Pré-entraînement incontournable pour tout détecteur ; fine-tuning sur petit dataset vidéo cible.
-
-\subsection{DAVIS (Densely Annotated VIdeo Segmentation)}
+\subsection{DAVIS (Densely Annotated Video Segmentation)}
 \paragraph{Description} Benchmark haute qualité pour segmentation vidéo.
 
 \paragraph{Caractéristiques} \begin{itemize}[left=0pt]
-  \item DAVIS 2016: 50 séquences Full HD (1080p, 24 FPS) ; 2017: 90 séquences, multi-objets.
+  \item DAVIS 2016: 50 séquences Full HD (1080p, 24 FPS); 2017 : 90 séquences, multi-objets.
   \item Annotations pixel-level exhaustives sur tous les frames; attributs de défis annotés.
-  \item Métriques: similitude région (J), précision contours (F), cohérence temporelle (T).
+  \item Métriques : similitude région (J), précision contours (F), cohérence temporelle (T).
 \end{itemize}
 
-\paragraph{Forces} Masques \emph{pixel-perfect}; qualité vidéo 1080p ; benchmark standard reconnu; couverture systématique des défis.
+\paragraph{Forces} Masques \emph{pixel-perfect}; qualité vidéo 1080p; benchmark standard reconnu; couverture systématique des défis.
 
 \paragraph{Limites} Échelle très limitée; performances en voie de saturation; coût d'annotation prohibitif; focalisation segmentation binaire.
 
 \paragraph{Utilisation recommandée} Benchmark/validation pour segmentation très précise; compléter par données domaine-spécifiques pour entraînement.
 
 \subsection{OD-VIRAT}
-\paragraph{Description} Benchmark large échelle pour détection en surveillance réaliste ; variantes Large (8.7M instances / 599,996 images) et Tiny (288,901 instances / 19,860 images).
+\paragraph{Description} Benchmark large échelle pour détection en surveillance réaliste; variantes Large (8.7M instances / 599,996 images) et Tiny (288,901 instances / 19,860 images).
 
 \paragraph{Caractéristiques} \begin{itemize}[left=0pt]
   \item 10 scènes de surveillance (chantiers, parkings, rues), caméras statiques en hauteur.
-  \item Objets de petite échelle; 5 catégories: Bike/Bicycle, Car, Carrying\_object, Person, Vehicle.
+  \item Objets de petite échelle; 5 catégories : Bike/Bicycle, Car, Carrying\_object, Person, Vehicle.
   \item Arrière-plans complexes; sampling 0-frame-skip (Large) vs. 30-frame (Tiny).
 \end{itemize}
 
 \paragraph{Forces} Conditions de surveillance authentiques; échelle massive (Large); benchmarking spécialisé; résolutions HD (1280×720, 1920×1080 à 25–30 FPS).
 
-\paragraph{Limites} Domaine spécialisé (généralisation limitée) ; objets très petits difficiles ; seulement 5 catégories ; biais géographiques/temporalité.
+\paragraph{Limites} Domaine spécialisé (généralisation limitée); objets très petits difficiles; seulement 5 catégories; biais géographiques/temporalité.
 
-\paragraph{Utilisation recommandée} Entraîner/évaluer des détecteurs pour surveillance ; utiliser Tiny pour prototypage rapide et Large pour entraînement robuste; adapter aux cas non-surveillance via fine-tuning.
+\paragraph{Utilisation recommandée} Entraîner/évaluer des détecteurs pour surveillance; utiliser Tiny pour prototypage rapide et Large pour entraînement robuste; adapter aux cas non-surveillance via fine-tuning.
 
 \subsection{Tableau comparatif datasets}
 \begin{table}[h]
   \centering
-  \small
-  \begin{tabular}{p{3cm} p{2.5cm} p{3.8cm} p{3.6cm} p{3.8cm} p{3.6cm}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{l Y Y Y Y Y}
     \toprule
-    \textbf{Dataset} & \textbf{Taille} & \textbf{Annotations} & \textbf{Domaine} & \textbf{Biais principaux} & \textbf{Usage recommandé} \\
+    \textbf{Dataset} & \textbf{Taille} & \textbf{Annotations} & \textbf{Domaine} & \textbf{Usage recommandé} \\
     \midrule
-    ImageNet VID & \textasciitilde4k vidéos / 30 classes & BBoxes par frame & Détection vidéo générique & Échelle limitée; surreprésentation classes; séquences courtes & Benchmarking détection vidéo \\
-    YouTube-VOS & 4,453 clips / 78 cat. & Masques pixel-level (\emph{skip-frame}) & Segmentation vidéo générale & Clips courts; popularité YouTube; variabilité forte & Entraînement segmentation; pré-entraînement vidéo \\
-    COCO & 330k images / 80 cat. & BBoxes; masques; keypoints; captions & Images statiques génériques & Pas de temporalité; petits objets rares; classes déséquilibrées & Pré-entraînement backbones; transfert vidéo \\
-    DAVIS & 50–90 séquences (FHD) & Masques sur \textbf{tous} les frames & Segmentation vidéo précise & Échelle limitée; saturation performances; coût annotation & Validation précision segmentation \\
-    OD-VIRAT & 8.7M inst. (Large) & BBoxes surveillance (5 cat.) & Surveillance réaliste & Petits objets; domaine étroit; biais géographique & Détecteurs surveillance; Tiny pour prototypage \\
+    UA-DETRAC & 100 vidéos & BBoxes, Attributs météo & Trafic urbain (Chine) & Comptage véhicules, Tracking \\
+    BDD100K & 100k vidéos & BBoxes, Voies, Feux & Conduite (USA), Météo variée & Conduite autonome, Robustesse nuit/pluie \\
+    Cityscapes & 5k images (fines) & Segmentation sémantique & Scènes de rue (Allemagne) & Définition des zones de route/trottoir \\
+    COCO & 330k images & BBoxes, Masques & Objets génériques & Pré-entraînement backbone \\
+    ImageNet VID & 4k vidéos & BBoxes & Vidéo générique & Benchmark académique \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
